@@ -8,6 +8,7 @@ final class ClipActionService {
     private let pasteBoard = PasteBoard.main
     private let userDefaults = PasteUserDefaults.self
     private let dataStore = PasteDataStore.main
+    private var isRequestingAccessibilityPermission = false
 
     private init() {}
 
@@ -34,7 +35,7 @@ final class ClipActionService {
             )
             WindowManager.shared.toggleWindow {
                 Task { @MainActor in
-                    self.requestAccessibilityPermission(
+                    await self.requestAccessibilityPermission(
                         items: [item],
                         isAttribute: isAttribute,
                         showTip: true
@@ -106,7 +107,7 @@ final class ClipActionService {
             )
             WindowManager.shared.toggleWindow {
                 Task { @MainActor in
-                    self.requestAccessibilityPermission(
+                    await self.requestAccessibilityPermission(
                         items: items,
                         isAttribute: isAttribute,
                         showTip: true
@@ -126,7 +127,15 @@ final class ClipActionService {
         items: [PasteboardModel],
         isAttribute: Bool = true,
         showTip: Bool = false
-    ) {
+    ) async {
+        guard !isRequestingAccessibilityPermission else { return }
+        isRequestingAccessibilityPermission = true
+        defer { isRequestingAccessibilityPermission = false }
+
+        let settings = SettingWindowController.shared
+        settings.toggleWindow(page: .general)
+        guard let window = settings.window else { return }
+
         let alert = NSAlert.appAlert()
         alert.messageText = String(localized: .accessTitle)
         alert.informativeText = String(localized: .accessMessage)
@@ -134,7 +143,7 @@ final class ClipActionService {
         alert.addButton(withTitle: String(localized: .openSettings))
         alert.addButton(withTitle: String(localized: .copyLater))
 
-        let response = alert.runModal()
+        let response = await alert.beginSheetModal(for: window)
 
         switch response {
         case .alertFirstButtonReturn:

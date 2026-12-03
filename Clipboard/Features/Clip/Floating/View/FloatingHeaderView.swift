@@ -404,9 +404,11 @@ final class FloatingHeaderView: NSView {
     private func showSettingsMenu() {
         let builder = TopBarMenuBuilder(target: self, topVM: topVM)
         let menu = builder.buildSettingsMenu()
-        if let event = NSApp.currentEvent {
-            NSMenu.popUpContextMenu(menu, with: event, for: settingsBtn)
-        }
+        menu.popUp(
+            positioning: nil,
+            at: NSPoint(x: settingsBtn.bounds.minX, y: settingsBtn.bounds.maxY),
+            in: settingsBtn
+        )
     }
 
     // MARK: - Actions

@@ -70,7 +70,9 @@ final class ClipMainWindowController: NSWindowController {
         _ frame: NSRect? = nil,
         _ completionHandler: (@MainActor () -> Void)? = nil
     ) {
-        if targetVisible {
+        if targetVisible, let frame, window?.screen?.frame != frame {
+            show(in: frame)
+        } else if targetVisible {
             dismiss(completionHandler)
         } else {
             show(in: frame)
@@ -98,16 +100,17 @@ extension ClipMainWindowController {
         let initiallyHidden = !window.isVisible
 
         if initiallyHidden {
-            let screenFrame = frame ?? NSScreen.screenWithMouse?.frame ?? .zero
             AppEnvironment.shared.previousApp = NSWorkspace.shared.frontmostApplication
-            let visibleFrame = NSRect(
-                x: screenFrame.minX, y: screenFrame.minY,
-                width: screenFrame.width, height: Const.defaultHeight
-            )
             window.contentViewController?.view.setFrameOrigin(.zero)
-            window.setFrame(visibleFrame, display: false)
-            window.contentViewController?.view.layoutSubtreeIfNeeded()
         }
+
+        let screenFrame = frame ?? NSScreen.screenWithMouse?.frame ?? .zero
+        let visibleFrame = NSRect(
+            x: screenFrame.minX, y: screenFrame.minY,
+            width: screenFrame.width, height: Const.defaultHeight
+        )
+        window.setFrame(visibleFrame, display: false)
+        window.contentViewController?.view.layoutSubtreeIfNeeded()
 
         // 显示窗口前安装动画，避免首帧闪现
         animateContent(visible: true, initiallyHidden: initiallyHidden) { [weak self] in

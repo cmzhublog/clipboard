@@ -249,9 +249,11 @@ final class TopBarView: NSView {
     private func showSettingsMenu() {
         let builder = TopBarMenuBuilder(target: self, topVM: topVM)
         let menu = builder.buildSettingsMenu()
-        if let event = NSApp.currentEvent {
-            NSMenu.popUpContextMenu(menu, with: event, for: settingBtn)
-        }
+        menu.popUp(
+            positioning: nil,
+            at: NSPoint(x: settingBtn.bounds.minX, y: settingBtn.bounds.maxY),
+            in: settingBtn
+        )
     }
 
     // MARK: - Layout

@@ -85,7 +85,7 @@ struct StorageSettingView: View {
             }
             .padding([.horizontal, .bottom], Const.space24)
         }
-        .scrollIndicators(.hidden)
+
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
             totalCount = await PasteSQLManager.manager.getTotalCount()
@@ -145,7 +145,7 @@ struct StorageSettingView: View {
             UTType(filenameExtension: "sqlite3") ?? .database
         ]
 
-        let clipDataDir = URL.documentsDirectory.appending(path: "Clip")
+        let clipDataDir = (FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first ?? FileManager.default.homeDirectoryForCurrentUser).appendingPathComponent("Clip")
         if FileManager.default.fileExists(atPath: clipDataDir.path) {
             panel.directoryURL = clipDataDir
         }

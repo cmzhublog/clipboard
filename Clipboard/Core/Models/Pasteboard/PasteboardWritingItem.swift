@@ -109,13 +109,13 @@ extension PasteboardWritingItem: NSPasteboardWriting {
                 .timeSeparator(.colon)
         )
 
-        let safeDateString = iso.replacing(":", with: ".")
+        let safeDateString = iso.replacingOccurrences(of: ":", with: ".")
         let name = appName.isEmpty ? "Image" : appName
         let fileName = "\(name) \(safeDateString).\(ext)"
 
         let tempURL = FileManager.default.temporaryDirectory
-            .appending(path: "ClipboardDrag")
-            .appending(path: fileName)
+            .appendingPathComponent("ClipboardDrag")
+            .appendingPathComponent(fileName)
 
         let dir = tempURL.deletingLastPathComponent()
         try? FileManager.default.createDirectory(

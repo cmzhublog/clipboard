@@ -4,7 +4,7 @@ import AppKit
 final class AppIconCache {
     static let shared = AppIconCache()
     private let cache = NSCache<NSString, NSImage>()
-    private var inFlightTasks: [String: Task<NSImage, Never>] = [:]
+    private var inFlightTasks: [String: Task<Void, Never>] = [:]
     private var generation = 0
     private let fallback = NSImage(
         systemSymbolName: "questionmark.app.dashed", accessibilityDescription: nil
@@ -22,16 +22,20 @@ final class AppIconCache {
     func loadIcon(forAppID id: Int64?, path: String = "") async -> NSImage {
         let key = key(id: id, path: path)
         if let image = cache.object(forKey: key as NSString) { return image }
-        if let task = inFlightTasks[key] { return await task.value }
+        if let task = inFlightTasks[key] {
+            await task.value
+            return cache.object(forKey: key as NSString) ?? fallback
+        }
         let app = id.flatMap { SourceAppCache.shared.apps[$0] }
         let iconData = app?.iconData
         let sourcePath = app?.path ?? path
         let currentGeneration = generation
         let task = Task { [fallback] in
             let loaded = await Task.detached(priority: .utility) {
-                SourceAppIcon.read(data: iconData, path: sourcePath)
+                let result = SourceAppIcon.read(data: iconData, path: sourcePath)
+                return (imageData: result.image?.tiffRepresentation, data: result.data)
             }.value
-            guard self.generation == currentGeneration else { return fallback }
+            guard self.generation == currentGeneration else { return }
             if let data = loaded.data, let id {
                 Task(priority: .utility) { [self] in
                     let updated = await PasteSQLManager.manager.saveAppIcon(id: id, path: sourcePath, data: data)
@@ -39,15 +43,13 @@ final class AppIconCache {
                     SourceAppCache.shared.update(updated)
                 }
             }
-            return loaded.image ?? fallback
+            let image = loaded.imageData.flatMap(NSImage.init(data:)) ?? fallback
+            cache.setObject(image, forKey: key as NSString, cost: SourceAppIcon.cacheCost)
         }
         inFlightTasks[key] = task
-        let image = await task.value
-        if generation == currentGeneration {
-            cache.setObject(image, forKey: key as NSString, cost: SourceAppIcon.cacheCost)
-            inFlightTasks[key] = nil
-        }
-        return image
+        await task.value
+        if generation == currentGeneration { inFlightTasks[key] = nil }
+        return cache.object(forKey: key as NSString) ?? fallback
     }
 
     func clearCache() {

@@ -65,7 +65,7 @@ private extension HUDManager {
         }
 
         dismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(duration))
+            try? await Task.sleep(seconds: duration)
             guard !Task.isCancelled else { return }
             self?.fadeOutAndClose()
         }

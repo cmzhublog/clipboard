@@ -102,8 +102,8 @@ extension PasteSQLManager {
         do {
             try connection.execute("VACUUM")
             let busy = try connection.scalar("PRAGMA wal_checkpoint(TRUNCATE)") as? Int64
-            let backup = URL(filePath: Self.databasePath).deletingLastPathComponent()
-                .appending(path: "Clip.before-app-migration.sqlite3")
+            let backup = URL(fileURLWithPath: Self.databasePath).deletingLastPathComponent()
+                .appendingPathComponent("Clip.before-app-migration.sqlite3")
             if FileManager.default.fileExists(atPath: backup.path) { try FileManager.default.removeItem(at: backup) }
             return busy == 0
         } catch {

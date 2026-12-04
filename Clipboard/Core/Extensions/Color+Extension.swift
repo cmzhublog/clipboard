@@ -12,7 +12,7 @@ extension Color {
     /// - Parameter hex: 十六进制颜色字符串，支持 "#RRGGBB" 或 "RRGGBB" 格式
     nonisolated init(hex: String) {
         var hexString = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-        hexString = hexString.replacing("#", with: "")
+        hexString = hexString.replacingOccurrences(of: "#", with: "")
 
         var rgb: UInt64 = 0
         Scanner(string: hexString).scanHexInt64(&rgb)

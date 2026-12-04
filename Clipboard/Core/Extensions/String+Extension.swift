@@ -148,7 +148,7 @@ extension String {
     }
 
     nonisolated private func isValidRGBColor(_ str: String) -> Bool {
-        let clean = str.replacing(" ", with: "")
+        let clean = str.replacingOccurrences(of: " ", with: "")
         guard let regex = Self.rgbRegex else { return false }
 
         let range = NSRange(clean.startIndex..., in: clean)
@@ -163,7 +163,7 @@ extension String {
     }
 
     nonisolated private func isValidHSLColor(_ str: String) -> Bool {
-        let clean = str.replacing(" ", with: "")
+        let clean = str.replacingOccurrences(of: " ", with: "")
         guard let regex = Self.hslRegex else { return false }
 
         let range = NSRange(clean.startIndex..., in: clean)

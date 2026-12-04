@@ -5,6 +5,7 @@
 
 import SwiftUI
 
+@available(macOS 14.0, *)
 #Preview {
     @Previewable @Namespace var focusNamespace
 
@@ -14,7 +15,7 @@ import SwiftUI
 }
 
 struct WelcomeFooterView: View {
-    let viewModel: WelcomeViewModel
+    @ObservedObject var viewModel: WelcomeViewModel
     let focusNamespace: Namespace.ID
 
     var body: some View {

@@ -248,27 +248,26 @@ final class FloatingHistoryView: NSView {
 
     func requestDelete(at index: Int) {
         let items = selectedModels
-        if items.count > 1 {
-            guard NSAlert.runConfirm(
-                title: String(localized: .deleteTitle),
-                message: String(localized: .deleteMessage)
-            ) else { return }
-            let minIndex = collectionView.selectionIndexPaths.map(\.item).min() ?? index
-            let countAfterDelete = dataList.count - items.count
-            if countAfterDelete > 0 {
-                selectedIndex = min(minIndex, countAfterDelete - 1)
-            }
-            dataStore.deleteItems(items)
-            return
-        }
+        let minIndex = collectionView.selectionIndexPaths.map(\.item).min() ?? index
         guard index < dataList.count else { return }
         let item = dataList[index]
-        guard PasteUserDefaults.delConfirm else {
-            dataStore.deleteItems(item)
-            return
-        }
-        if NSAlert.runConfirm(title: String(localized: .deleteTitle), message: String(localized: .deleteMessage)) {
-            dataStore.deleteItems(item)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            if items.count > 1 || PasteUserDefaults.delConfirm {
+                guard await NSAlert.confirm(
+                    title: String(localized: .deleteTitle),
+                    message: String(localized: .deleteMessage)
+                ) else { return }
+            }
+            if items.count > 1 {
+                let countAfterDelete = dataList.count - items.count
+                if countAfterDelete > 0 {
+                    selectedIndex = min(minIndex, countAfterDelete - 1)
+                }
+                dataStore.deleteItems(items)
+            } else {
+                dataStore.deleteItems(item)
+            }
         }
     }
 

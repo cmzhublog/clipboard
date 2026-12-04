@@ -60,7 +60,7 @@ nonisolated enum SourceAppMigration {
         for row in sources {
             let name = row[0] as? String ?? ""
             let path = row[1] as? String ?? ""
-            let bundleID = path.isEmpty ? nil : Bundle(url: URL(filePath: path))?.bundleIdentifier
+            let bundleID = path.isEmpty ? nil : Bundle(url: URL(fileURLWithPath: path))?.bundleIdentifier
             let id = try SourceAppSQL.resolve(name: name, path: path, bundleID: bundleID, on: database)
             try database.run("INSERT INTO AppMigration VALUES (?, ?, ?)", name, path, id)
     }

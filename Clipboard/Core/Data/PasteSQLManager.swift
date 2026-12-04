@@ -124,10 +124,10 @@ actor PasteSQLManager {
             try openDatabase()
             guard let connection else { return false }
             try SourceAppSQL.create(on: connection)
-            let backupURL = Self.databaseDirectory.appending(path: "Clip.before-app-migration.sqlite3")
-            let started = ContinuousClock.now
+            let backupURL = Self.databaseDirectory.appendingPathComponent("Clip.before-app-migration.sqlite3")
+            let started = ProcessInfo.processInfo.systemUptime
             if try SourceAppMigration.run(on: connection, backupURL: backupURL) {
-                log.info("应用信息迁移完成，耗时：\(started.duration(to: .now))")
+                log.info("应用信息迁移完成，耗时：\(ProcessInfo.processInfo.systemUptime - started)")
             }
             try SourceAppSQL.reassignMissing(on: connection, fallback: .current)
             try loadApps()

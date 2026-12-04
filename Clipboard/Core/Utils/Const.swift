@@ -64,7 +64,7 @@ enum Const {
     static let searchFieldScreenWidthRatio: CGFloat = 0.25
     static let cardBottomPadding: CGFloat = 16.0
 
-    static let contentShape = UnevenRoundedRectangle(
+    static let contentShape = PanelCorners(
         topLeadingRadius: 0,
         bottomLeadingRadius: Const.radius,
         bottomTrailingRadius: Const.radius,
@@ -72,7 +72,7 @@ enum Const {
         style: .continuous
     )
 
-    static let headShape = UnevenRoundedRectangle(
+    static let headShape = PanelCorners(
         topLeadingRadius: Const.radius,
         bottomLeadingRadius: 0,
         bottomTrailingRadius: 0,

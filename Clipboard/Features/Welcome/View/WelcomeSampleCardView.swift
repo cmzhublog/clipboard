@@ -99,7 +99,7 @@ struct WelcomeSampleCardView: View {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(WelcomeStyle.surface(for: colorScheme))
 
-                UnevenRoundedRectangle(
+                PanelCorners(
                     topLeadingRadius: 4,
                     bottomLeadingRadius: 0,
                     bottomTrailingRadius: 0,
@@ -242,7 +242,7 @@ struct WelcomeSampleCardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func noteRow(_ title: LocalizedStringResource) -> some View {
+    private func noteRow(_ title: LocalizedText) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Circle()
                 .fill(WelcomeStyle.primaryText(for: colorScheme))

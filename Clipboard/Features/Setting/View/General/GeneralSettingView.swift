@@ -21,7 +21,7 @@ struct GeneralSettingView: View {
             }
             .padding([.horizontal, .bottom], Const.space24)
         }
-        .scrollIndicators(.automatic)
+
         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
         if #available(macOS 26.0, *) {
@@ -36,5 +36,5 @@ struct GeneralSettingView: View {
     let viewModel = SettingViewModel()
     GeneralSettingView()
         .frame(width: Const.settingWidth - 150, height: Const.settingHeight)
-        .environment(viewModel)
+        .environmentObject(viewModel)
 }

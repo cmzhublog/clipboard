@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @State private var viewModel: WelcomeViewModel
+    @StateObject private var viewModel: WelcomeViewModel
     @Namespace private var focusNamespace
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -14,8 +14,8 @@ struct WelcomeView: View {
 
     init(initialPage: WelcomePage = .introduction, glass: Bool = false) {
         self.glass = glass
-        _viewModel = State(
-            initialValue: WelcomeViewModel(currentPage: initialPage)
+        _viewModel = StateObject(
+            wrappedValue: WelcomeViewModel(currentPage: initialPage)
         )
     }
 

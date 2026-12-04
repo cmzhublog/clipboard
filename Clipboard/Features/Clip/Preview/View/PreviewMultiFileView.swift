@@ -18,7 +18,7 @@ final class PreviewMultiFileView: NSView {
 
         for (index, path) in paths.enumerated().reversed() {
             let url = URL(fileURLWithPath: path)
-            let icon = NSWorkspace.shared.icon(forFile: url.path())
+            let icon = NSWorkspace.shared.icon(forFile: url.path)
             let imageView = NSImageView()
             imageView.image = icon
             imageView.imageScaling = .scaleProportionallyUpOrDown

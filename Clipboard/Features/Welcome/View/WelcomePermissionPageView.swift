@@ -12,7 +12,7 @@ import SwiftUI
 }
 
 struct WelcomePermissionPageView: View {
-    let viewModel: WelcomeViewModel
+    @ObservedObject var viewModel: WelcomeViewModel
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {

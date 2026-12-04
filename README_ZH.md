@@ -31,7 +31,7 @@
 
 ## 系统要求
 
-- macOS 14.0 或更高版本（已适配 macOS 26，27）
+- macOS 12.0 或更高版本（已适配 macOS 26，27）
 - 支持 Apple Silicon (arm64) 和 Intel (x86_64) 架构
 
 ## 使用方法

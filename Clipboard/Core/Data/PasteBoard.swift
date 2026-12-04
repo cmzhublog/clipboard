@@ -382,7 +382,7 @@ final class PasteBoard {
     /// 多张图片写入剪贴板：先写为临时文件，再以文件 URL 方式写入（确保目标应用能接收全部图片）
     private func writeMultipleImages(_ items: [PasteboardModel]) -> Bool {
         let tempDir = FileManager.default.temporaryDirectory
-            .appending(path: "ClipboardPaste")
+            .appendingPathComponent("ClipboardPaste")
 
         // 清理旧的临时目录
         try? FileManager.default.removeItem(at: tempDir)
@@ -395,7 +395,7 @@ final class PasteBoard {
         for (index, item) in items.enumerated() {
             let ext = item.pasteboardType == .png ? "png" : "tiff"
             let fileName = "image_\(index + 1).\(ext)"
-            let fileURL = tempDir.appending(path: fileName)
+            let fileURL = tempDir.appendingPathComponent(fileName)
             do {
                 try item.data.write(to: fileURL)
                 fileURLs.append(fileURL)
@@ -410,7 +410,7 @@ final class PasteBoard {
         // 粘贴完成后延迟清理临时文件，给目标应用足够时间读取
         let cleanupDir = tempDir
         Task.detached {
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(seconds: 10)
             try? FileManager.default.removeItem(at: cleanupDir)
         }
 

@@ -12,17 +12,24 @@ extension NSAlert {
         return alert
     }
 
-    /// Shows a warning-style confirm/cancel alert and returns true if the user confirmed.
-    /// Suppresses window resign-key events while the alert is running.
-    static func runConfirm(title: String, message: String) -> Bool {
+    private static var isConfirming = false
+
+    /// Attaches confirmations to the active panel so they stay in its full-screen Space.
+    static func confirm(title: String, message: String) async -> Bool {
+        guard !isConfirming,
+              let parent = NSApp.keyWindow?.sheetParent ?? NSApp.keyWindow ?? WindowManager.shared.window,
+              parent.isVisible, parent.attachedSheet == nil else { return false }
+        isConfirming = true
+        let wasSuppressed = AppEnvironment.shared.suppressResignKey
         AppEnvironment.shared.suppressResignKey = true
-        defer { AppEnvironment.shared.suppressResignKey = false }
-        let alert = appAlert()
-        alert.messageText = title
-        alert.informativeText = message
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: String(localized: .commonConfirm))
-        alert.addButton(withTitle: String(localized: .commonCancel))
-        return alert.runModal() == .alertFirstButtonReturn
+        defer {
+            AppEnvironment.shared.suppressResignKey = wasSuppressed
+            isConfirming = false
+        }
+        let panel = ConfirmationPanel(title: title, message: message)
+        panel.level = parent.level
+        panel.collectionBehavior = parent.collectionBehavior
+        defer { panel.orderOut(nil) }
+        return await parent.beginSheet(panel) == .alertFirstButtonReturn
     }
 }

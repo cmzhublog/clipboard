@@ -41,7 +41,7 @@ struct AppearanceSettingsView: View {
                         isOn: $showMenuBarIcon
                     )
                     .padding(.horizontal, Const.space16)
-                    .onChange(of: showMenuBarIcon) { _, newValue in
+                    .onChange(of: showMenuBarIcon) { newValue in
                         NotificationCenter.default.post(
                             name: .menuBarIconVisibilityChanged,
                             object: newValue
@@ -56,7 +56,7 @@ struct AppearanceSettingsView: View {
                         isOn: $showDockIcon
                     )
                     .padding(.horizontal, Const.space16)
-                    .onChange(of: showDockIcon) { _, newValue in
+                    .onChange(of: showDockIcon) { newValue in
                         scheduleDockIconUpdate(visible: newValue)
                     }
 
@@ -91,7 +91,7 @@ struct AppearanceSettingsView: View {
             }
             .padding([.horizontal, .bottom], Const.space24)
         }
-        .scrollIndicators(.hidden)
+
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -100,7 +100,7 @@ struct AppearanceSettingsView: View {
     private func scheduleDockIconUpdate(visible: Bool) {
         dockIconTask?.cancel()
         dockIconTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(350))
+            try? await Task.sleep(seconds: Double(350) / 1_000)
             guard !Task.isCancelled else { return }
 
             let target: NSApplication.ActivationPolicy =
@@ -109,7 +109,7 @@ struct AppearanceSettingsView: View {
 
             NSApp.setActivationPolicy(target)
             if visible {
-                NSApp.activate()
+                NSApp.activate(ignoringOtherApps: true)
             }
         }
     }
@@ -293,7 +293,7 @@ struct WindowPositionRow: View {
 }
 
 struct BackgroundTypeOptionButton: View {
-    let title: LocalizedStringResource
+    let title: LocalizedText
     let isSelected: Bool
     let action: () -> Void
 

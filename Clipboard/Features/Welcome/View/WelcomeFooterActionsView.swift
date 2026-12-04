@@ -5,6 +5,7 @@
 
 import SwiftUI
 
+@available(macOS 14.0, *)
 #Preview {
     @Previewable @Namespace var focusNamespace
 
@@ -15,7 +16,7 @@ import SwiftUI
 }
 
 struct WelcomeFooterActionsView: View {
-    let viewModel: WelcomeViewModel
+    @ObservedObject var viewModel: WelcomeViewModel
     let focusNamespace: Namespace.ID
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,7 +53,7 @@ struct WelcomeFooterActionsView: View {
             .buttonStyle(WelcomePrimaryButtonStyle())
             .frame(width: 64)
             .focusable()
-            .focusEffectDisabled()
+
             .overlay {
                 RoundedRectangle(
                     cornerRadius: Const.btnRadius,
@@ -70,7 +71,7 @@ struct WelcomeFooterActionsView: View {
             await Task.yield()
             isPrimaryActionFocused = true
         }
-        .onChange(of: viewModel.currentPage) {
+        .onChange(of: viewModel.currentPage) { _ in
             resetFocus(in: focusNamespace)
         }
     }

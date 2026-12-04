@@ -9,6 +9,7 @@ import AppKit
 import SnapKit
 import VisionKit
 
+@available(macOS 13.0, *)
 final class PreviewLiveTextView: NSView, ImageAnalysisOverlayViewDelegate, PreviewResettable {
     @MainActor private static var activeAnalysisTask: Task<Void, Never>?
     @MainActor private static var activeAnalysisGeneration = 0

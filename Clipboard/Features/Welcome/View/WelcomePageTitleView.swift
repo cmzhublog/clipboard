@@ -12,8 +12,8 @@ import SwiftUI
 }
 
 struct WelcomePageTitleView: View {
-    let title: LocalizedStringResource
-    let subtitle: LocalizedStringResource
+    let title: LocalizedText
+    let subtitle: LocalizedText
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {

@@ -114,7 +114,7 @@ private actor LoggerState {
             guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
                 return nil
             }
-            let logsDir = appSupport.appending(path: "com.crown.clipboard/logs")
+            let logsDir = appSupport.appendingPathComponent("com.crown.clipboard/logs")
             try? FileManager.default.createDirectory(at: logsDir, withIntermediateDirectories: true)
             return logsDir
         #endif
@@ -131,7 +131,7 @@ private actor LoggerState {
         }
         let calendar = Calendar(identifier: .gregorian)
         let nextDay = calendar.startOfDay(for: now).addingTimeInterval(86400)
-        let url = logsDirectory.appending(path: "clip-\(now.formatted(Self.fileDateFormat)).log")
+        let url = logsDirectory.appendingPathComponent("clip-\(now.formatted(Self.fileDateFormat)).log")
         cachedLogFileURL = url
         cachedDayBoundary = nextDay.timeIntervalSinceReferenceDate
         return url

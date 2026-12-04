@@ -9,7 +9,7 @@ struct SystemButton: View {
     private let label: Text
     let action: () -> Void
 
-    init(title: LocalizedStringResource, action: @escaping () -> Void) {
+    init(title: LocalizedText, action: @escaping () -> Void) {
         label = Text(title)
         self.action = action
     }

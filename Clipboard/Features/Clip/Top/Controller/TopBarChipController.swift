@@ -232,7 +232,7 @@ final class TopBarChipController {
                 return
             }
 
-            guard NSAlert.runConfirm(
+            guard await NSAlert.confirm(
                 title: String(localized: .deleteChipTitle(chip.name)),
                 message: String(localized: .deleteChipMessage(chip.name))
             ) else { return }

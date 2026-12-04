@@ -11,7 +11,7 @@ import SwiftUI
 }
 
 struct WelcomePageContentView: View {
-    let viewModel: WelcomeViewModel
+    @ObservedObject var viewModel: WelcomeViewModel
 
     var body: some View {
         switch viewModel.currentPage {

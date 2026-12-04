@@ -37,7 +37,7 @@ enum SettingPage: CaseIterable, Identifiable {
         }
     }
 
-    var title: LocalizedStringResource {
+    var title: LocalizedText {
         switch self {
         case .general: .pageGeneral
         case .appearance: .pageAppearance
@@ -51,18 +51,23 @@ enum SettingPage: CaseIterable, Identifiable {
 }
 
 struct SettingView: View {
-    @Environment(SettingViewModel.self) private var viewModel
+    @EnvironmentObject private var viewModel: SettingViewModel
     @FocusState private var isSidebarFocused: Bool
     @AppStorage(PrefKey.pasteDirect.rawValue) private var pasteDirect = true
 
-    var body: some View {
-        @Bindable var vm = viewModel
+    private var selection: Binding<SettingPage?> {
+        Binding(
+            get: { viewModel.selectedPage },
+            set: { if let page = $0 { viewModel.navigateTo(page) } }
+        )
+    }
 
-        NavigationSplitView {
+    var body: some View {
+        HSplitView {
             VStack(spacing: 0) {
-                List(selection: $vm.selectedPage) {
+                List(selection: selection) {
                     ForEach(SettingPage.allCases) { page in
-                        NavigationLink(value: page) {
+                        Group {
                             HStack(spacing: Const.space8) {
                                 Label {
                                     Text(page.title)
@@ -97,6 +102,7 @@ struct SettingView: View {
                                 }
                             }
                         }
+                        .tag(page)
                     }
                 }
                 .listStyle(.sidebar)
@@ -108,10 +114,10 @@ struct SettingView: View {
                     .padding(.bottom, Const.space12)
                     .padding(.horizontal, Const.space8)
             }
-            .frame(minWidth: 200)
-        } detail: {
+            .frame(minWidth: 200, idealWidth: 200, maxWidth: 240)
+
             Group {
-                switch vm.selectedPage {
+                switch viewModel.selectedPage {
                 case .general:
                     GeneralSettingView()
                 case .appearance:
@@ -128,8 +134,8 @@ struct SettingView: View {
                     AboutSettingView()
                 }
             }
-            .navigationTitle(Text(vm.selectedPage.title))
-            .toolbarTitleDisplayMode(.inline)
+            .navigationTitle(Text(viewModel.selectedPage.title))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             viewModel.refreshAccessibilityPermission()
@@ -150,7 +156,7 @@ struct SettingView: View {
 // MARK: - 设置开关行
 
 struct SettingToggleRow: View {
-    let title: LocalizedStringResource
+    let title: LocalizedText
     @Binding var isOn: Bool
 
     var body: some View {
@@ -191,5 +197,5 @@ struct HelpCenterButton: View {
     let viewModel = SettingViewModel()
     SettingView()
         .frame(width: Const.settingWidth, height: Const.settingHeight)
-        .environment(viewModel)
+        .environmentObject(viewModel)
 }

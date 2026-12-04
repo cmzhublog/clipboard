@@ -25,7 +25,7 @@ struct HistorySettingsSection: View {
                 HistoryTimeSlider(
                     selectedTimeUnit: $selectedHistoryTimeUnit
                 )
-                .onChange(of: selectedHistoryTimeUnit) { _, newValue in
+                .onChange(of: selectedHistoryTimeUnit) { newValue in
                     applyLimit(newValue)
                 }
                 .disabled(isClearing || isUpdating)

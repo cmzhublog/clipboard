@@ -157,8 +157,8 @@ struct ExpirationSlider: View {
             ZStack {
                 if isDragging {
                     Text(selection.displayText)
-                        .foregroundStyle(.secondary)
                         .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
                         .transition(.opacity)
                 } else {
                     labelsView
@@ -197,7 +197,7 @@ struct ExpirationSlider: View {
         .onAppear {
             syncPositionWithSelection()
         }
-        .onChange(of: selection) { _, _ in
+        .onChange(of: selection) { _ in
             guard !isDragging else {
                 return
             }

@@ -76,7 +76,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         rawValue
     }
 
-    var title: LocalizedStringResource {
+    var title: LocalizedText {
         switch self {
         case .zhHans: .languageOptionChinese
         case .english: .languageOptionEnglish
@@ -95,7 +95,7 @@ enum AppearanceMode: Int, CaseIterable {
     case light = 1
     case dark = 2
 
-    var title: LocalizedStringResource {
+    var title: LocalizedText {
         switch self {
         case .system: .appearanceModeSystem
         case .light: .appearanceModeLight
@@ -160,7 +160,7 @@ enum HistoryTimeUnit: Equatable {
         return calendar.date(byAdding: components, to: date).map { Int64($0.timeIntervalSince1970) }
     }
 
-    var displayText: LocalizedStringResource {
+    var displayText: LocalizedText {
         switch self {
         case let .days(count):
             .historyDays(count)
@@ -181,7 +181,7 @@ enum DisplayMode: Int, CaseIterable {
     case drawer = 0
     case floating = 1
 
-    var title: LocalizedStringResource {
+    var title: LocalizedText {
         switch self {
         case .drawer: .appearanceDisplayDrawer
         case .floating: .appearanceDisplayWindow
@@ -195,7 +195,7 @@ enum WindowPositionMode: Int, CaseIterable {
     case mouse = 1
     case lastPosition = 2
 
-    var title: LocalizedStringResource {
+    var title: LocalizedText {
         switch self {
         case .center: .appearancePositionCenter
         case .mouse: .appearancePositionMouse

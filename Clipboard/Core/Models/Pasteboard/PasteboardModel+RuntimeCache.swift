@@ -19,7 +19,7 @@ struct PasteboardModelRuntimeCache {
     var ocrKeyword: String?
     var hasBackgroundColor = false
     var needsBottomMask: Bool?
-    var thumbnailLoadTask: Task<NSImage?, Never>?
+    var thumbnailLoadTask: Task<Void, Never>?
     var linkMetadata: LinkPreviewMetadata?
     var isMarkdown: Bool?
 }
@@ -80,7 +80,7 @@ extension PasteboardModel {
         set { runtimeCache.needsBottomMask = newValue }
     }
 
-    var thumbnailLoadTask: Task<NSImage?, Never>? {
+    var thumbnailLoadTask: Task<Void, Never>? {
         get { runtimeCache.thumbnailLoadTask }
         set { runtimeCache.thumbnailLoadTask = newValue }
     }

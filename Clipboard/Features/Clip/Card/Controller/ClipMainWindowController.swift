@@ -12,6 +12,7 @@ final class ClipMainWindowController: NSWindowController {
     static let shared = ClipMainWindowController()
 
     private var targetVisible = false
+    private var isPresentingWindow = false
 
     private var slideAnimationGeneration = 0
 
@@ -52,7 +53,6 @@ final class ClipMainWindowController: NSWindowController {
         win.hasShadow = false
         win.configureCommonSettings()
 
-        win.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
     }
 
     func resetState() {
@@ -86,9 +86,6 @@ extension ClipMainWindowController {
         targetVisible = false
         animateContent(visible: false) { [weak self] in
             self?.window?.setIsVisible(false)
-            if #unavailable(macOS 15.0) {
-                AppEnvironment.shared.previousApp?.activate(options: [])
-            }
             self?.window?.orderOut(nil)
             completionHandler?()
         }
@@ -96,6 +93,8 @@ extension ClipMainWindowController {
 
     func show(in frame: NSRect?) {
         guard let window else { return }
+        isPresentingWindow = true
+        defer { isPresentingWindow = false }
         targetVisible = true
         let initiallyHidden = !window.isVisible
 
@@ -117,9 +116,7 @@ extension ClipMainWindowController {
             self?.suppressSearchFocusRing(false)
         }
         window.makeKeyAndOrderFront(nil)
-        if #unavailable(macOS 15.0) {
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        // A nonactivating panel must not activate Clipboard and leave the source app's full-screen space.
     }
 
     private func animateContent(
@@ -167,7 +164,17 @@ extension ClipMainWindowController {
 
 extension ClipMainWindowController: NSWindowDelegate {
     func windowDidResignKey(_: Notification) {
+        guard !isPresentingWindow else { return }
         guard !AppEnvironment.shared.suppressResignKey else { return }
-        dismiss()
+        let generation = slideAnimationGeneration
+        Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self,
+                  generation == self.slideAnimationGeneration,
+                  !self.isPresentingWindow,
+                  self.window?.isKeyWindow == false,
+                  !AppEnvironment.shared.suppressResignKey else { return }
+            self.dismiss()
+        }
     }
 }

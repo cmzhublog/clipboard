@@ -21,7 +21,7 @@ struct SettingsStyleModifier: ViewModifier {
                     .fill(
                         colorScheme == .dark
                             ? AnyShapeStyle(Const.darkBackground)
-                            : AnyShapeStyle(.fill.quaternary)
+                            : AnyShapeStyle(Color(nsColor: .controlBackgroundColor))
                     )
             )
             .overlay(

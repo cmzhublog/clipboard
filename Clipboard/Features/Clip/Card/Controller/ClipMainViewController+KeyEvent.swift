@@ -170,16 +170,18 @@ extension ClipMainViewController {
 
         let items = selectedModels
         if items.count > 1 {
-            guard confirmDelete() else { return nil }
-            let minIndex =
-                collectionView.selectionIndexPaths.map(\.item).min()
-                    ?? selectIndexPath.item
-            let countAfterDelete = displayedItemCount - items.count
-            if countAfterDelete > 0 {
-                let newItem = min(minIndex, countAfterDelete - 1)
-                selectIndexPath = IndexPath(item: newItem, section: 0)
+            Task { @MainActor [weak self] in
+                guard let self, await confirmDelete() else { return }
+                let minIndex =
+                    collectionView.selectionIndexPaths.map(\.item).min()
+                        ?? selectIndexPath.item
+                let countAfterDelete = displayedItemCount - items.count
+                if countAfterDelete > 0 {
+                    let newItem = min(minIndex, countAfterDelete - 1)
+                    selectIndexPath = IndexPath(item: newItem, section: 0)
+                }
+                cardVM.deleteMultiple(items)
             }
-            cardVM.deleteMultiple(items)
             return nil
         }
 

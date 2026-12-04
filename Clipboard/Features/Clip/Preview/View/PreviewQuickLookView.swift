@@ -43,7 +43,7 @@ final class PreviewQuickLookView: NSView, PreviewResettable {
     }
 
     private func showFallbackIcon(for url: URL) {
-        let icon = NSWorkspace.shared.icon(forFile: url.path())
+        let icon = NSWorkspace.shared.icon(forFile: url.path)
         let imageView = NSImageView()
         imageView.image = icon
         imageView.imageScaling = .scaleProportionallyUpOrDown

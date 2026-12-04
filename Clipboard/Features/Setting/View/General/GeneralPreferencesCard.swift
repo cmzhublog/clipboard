@@ -21,7 +21,7 @@ struct GeneralPreferencesCard: View {
                 title: .generalLaunch,
                 isOn: $launchAtLogin
             )
-            .onChange(of: launchAtLogin) { _, newValue in
+            .onChange(of: launchAtLogin) { newValue in
                 let success = LaunchAtLoginHelper.shared.setEnabled(
                     newValue
                 )

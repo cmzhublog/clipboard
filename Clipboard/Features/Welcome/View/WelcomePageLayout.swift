@@ -14,13 +14,13 @@ import SwiftUI
 }
 
 struct WelcomePageLayout<Content: View>: View {
-    let title: LocalizedStringResource
-    let subtitle: LocalizedStringResource
+    let title: LocalizedText
+    let subtitle: LocalizedText
     private let content: Content
 
     init(
-        title: LocalizedStringResource,
-        subtitle: LocalizedStringResource,
+        title: LocalizedText,
+        subtitle: LocalizedText,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title

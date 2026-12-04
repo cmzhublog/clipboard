@@ -40,7 +40,7 @@ struct AboutSettingView: View {
                             x: 0,
                             y: 6
                         )
-                        .draggable(Bundle.main.bundleURL)
+                        .onDrag { NSItemProvider(object: Bundle.main.bundleURL as NSURL) }
                         .onHover { isHovered in
                             if isHovered {
                                 NSCursor.openHand.set()
@@ -127,7 +127,7 @@ struct AboutSettingView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .scrollIndicators(.hidden)
+
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

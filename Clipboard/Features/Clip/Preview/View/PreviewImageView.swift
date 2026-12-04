@@ -9,10 +9,14 @@ import AppKit
 import SnapKit
 
 final class PreviewImageView: NSView, PreviewResettable {
-    private let liveTextView: PreviewLiveTextView
+    private let liveTextView: NSView & PreviewResettable
 
     init(model: PasteboardModel, maxContentH: CGFloat = Const.maxTextheight) {
-        liveTextView = PreviewLiveTextView(imageData: model.data)
+        if #available(macOS 13.0, *) {
+            liveTextView = PreviewLiveTextView(imageData: model.data)
+        } else {
+            liveTextView = StaticImagePreviewView(imageData: model.data)
+        }
         super.init(frame: .zero)
         wantsLayer = true
 

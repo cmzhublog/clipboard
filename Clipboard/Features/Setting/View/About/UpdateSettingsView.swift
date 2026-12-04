@@ -30,7 +30,7 @@ struct UpdaterSettingsView: View {
                 ),
                 isOn: $automaticallyChecksForUpdates
             )
-            .onChange(of: automaticallyChecksForUpdates) { _, _ in
+            .onChange(of: automaticallyChecksForUpdates) { _ in
                 updater.automaticallyChecksForUpdates =
                     automaticallyChecksForUpdates
             }
@@ -42,7 +42,7 @@ struct UpdaterSettingsView: View {
                 isOn: $automaticallyDownloadsUpdates
             )
             .disabled(!automaticallyChecksForUpdates)
-            .onChange(of: automaticallyDownloadsUpdates) { _, _ in
+            .onChange(of: automaticallyDownloadsUpdates) { _ in
                 updater.automaticallyDownloadsUpdates =
                     automaticallyDownloadsUpdates
             }

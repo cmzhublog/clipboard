@@ -100,7 +100,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         let url = urlString.asCompleteURL()
 
         titleLabel.stringValue = Self.singleLineTitle(model.cachedLinkMetadata?.title)
-            ?? url?.host()
+            ?? url?.host
             ?? urlString
 
         urlLabel.attributedStringValue = makeURLAttributedString(
@@ -134,7 +134,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
                 guard !Task.isCancelled else { return }
                 model.cachedLinkMetadata = meta
                 self.titleLabel.stringValue = Self.singleLineTitle(meta.title)
-                    ?? url.host()
+                    ?? url.host
                     ?? url.absoluteString
                 self.applyMetadata(meta)
             }
@@ -245,7 +245,7 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
         guard let title else { return nil }
         let normalized = title
             .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacing(/\s+/, with: " ")
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
         return normalized.isEmpty || normalized == "/" ? nil : normalized
     }
 
@@ -313,10 +313,6 @@ final class CardLinkPreviewContentView: NSView, PassthroughMouseEvents {
 
     private static func loadImage(from provider: NSItemProvider?) async -> NSImage? {
         guard let provider else { return nil }
-        return await withCheckedContinuation { continuation in
-            provider.loadObject(ofClass: NSImage.self) { image, _ in
-                continuation.resume(returning: image as? NSImage)
-            }
-        }
+        return await provider.previewImage()
     }
 }

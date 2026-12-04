@@ -6,11 +6,13 @@
 //
 
 import AppKit
+import Combine
 import SwiftUI
 
 class SettingWindowController: NSWindowController {
     static let shared = SettingWindowController()
     private let viewModel = SettingViewModel()
+    private var pageSubscription: AnyCancellable?
 
     private init() {
         let window = SettingWindow(
@@ -39,10 +41,13 @@ class SettingWindowController: NSWindowController {
         }
 
         let settingView = SettingView()
-            .environment(viewModel)
+            .environmentObject(viewModel)
         window.contentView = NSHostingView(rootView: settingView)
 
         super.init(window: window)
+        pageSubscription = viewModel.$selectedPage.sink { [weak window] page in
+            window?.title = String(localized: page.title)
+        }
 
         window.onCommandW = { [weak self] in
             self?.hideWindow()

@@ -8,7 +8,9 @@ final class VerticallyCenteredTextFieldCell: NSTextFieldCell {
                 super.attributedStringValue = newValue
                 return
             }
-            let ranges = newValue.string.ranges(of: /\R/)
+            let ranges = (try? NSRegularExpression(pattern: "\\R"))?
+                .matches(in: newValue.string, range: NSRange(location: 0, length: newValue.length))
+                .map(\.range) ?? []
             var paragraphUpdates: [(NSRange, NSMutableParagraphStyle)] = []
             newValue.enumerateAttribute(
                 .paragraphStyle, in: NSRange(location: 0, length: newValue.length)
@@ -29,7 +31,7 @@ final class VerticallyCenteredTextFieldCell: NSTextFieldCell {
                 preview.addAttribute(.paragraphStyle, value: style, range: range)
             }
             for range in ranges.reversed() {
-                preview.replaceCharacters(in: NSRange(range, in: newValue.string), with: " ")
+                preview.replaceCharacters(in: range, with: " ")
             }
             super.attributedStringValue = preview
         }

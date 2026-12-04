@@ -88,7 +88,7 @@ final class WelcomeWindowController: NSWindowController {
         window?.orderOut(nil)
 
         if showClipboard {
-            WindowManager.shared.toggleWindow(frame: NSScreen.main?.frame)
+            WindowManager.shared.toggleWindow(frame: NSScreen.screenWithMouse?.frame)
         }
     }
 }

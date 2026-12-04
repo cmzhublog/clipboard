@@ -74,7 +74,7 @@ struct KeyboardSettingView: View {
             }
             .padding([.horizontal, .bottom], Const.space24)
         }
-        .scrollIndicators(.hidden)
+
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -160,10 +160,10 @@ struct QuickPasteModifierView: View {
                 }
                 .pickerStyle(.menu)
                 .buttonStyle(.borderless)
-                .onChange(of: selectedModifier) { _, _ in
+                .onChange(of: selectedModifier) { _ in
                     PasteUserDefaults.quickPasteModifier = selectedModifier
                 }
-                .onChange(of: refreshID) { _, _ in
+                .onChange(of: refreshID) { _ in
                     selectedModifier = PasteUserDefaults.quickPasteModifier
                 }
 
@@ -200,10 +200,10 @@ struct PlainTextModifierView: View {
             }
             .pickerStyle(.menu)
             .buttonStyle(.borderless)
-            .onChange(of: selectedModifier) { _, _ in
+            .onChange(of: selectedModifier) { _ in
                 PasteUserDefaults.plainTextModifier = selectedModifier
             }
-            .onChange(of: refreshID) { _, _ in
+            .onChange(of: refreshID) { _ in
                 selectedModifier = PasteUserDefaults.plainTextModifier
             }
         }

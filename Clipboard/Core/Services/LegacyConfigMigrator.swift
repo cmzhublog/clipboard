@@ -52,8 +52,8 @@ final class LegacyConfigMigrator {
         panel.canChooseFiles = true
         panel.allowedContentTypes = [.propertyList]
 
-        let preferencesDir = URL.homeDirectory.appending(path: "Library/Preferences")
-        let targetPlistURL = preferencesDir.appending(path: "com.crown.clipboard.plist")
+        let preferencesDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Preferences")
+        let targetPlistURL = preferencesDir.appendingPathComponent("com.crown.clipboard.plist")
 
         if FileManager.default.fileExists(atPath: targetPlistURL.path) {
             panel.directoryURL = preferencesDir

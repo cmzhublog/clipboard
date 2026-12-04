@@ -146,7 +146,7 @@ extension PasteboardModel {
             return url.path
         }
 
-        let stripped = trimmed.replacing("file:", with: "")
+        let stripped = trimmed.replacingOccurrences(of: "file:", with: "")
         let path = stripped.hasPrefix("//")
             ? String(stripped.dropFirst(2))
             : stripped

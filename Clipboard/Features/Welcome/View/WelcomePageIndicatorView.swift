@@ -11,7 +11,7 @@ import SwiftUI
 }
 
 struct WelcomePageIndicatorView: View {
-    let viewModel: WelcomeViewModel
+    @ObservedObject var viewModel: WelcomeViewModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme

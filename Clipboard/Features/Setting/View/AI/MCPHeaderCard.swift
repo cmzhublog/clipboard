@@ -9,7 +9,7 @@ struct MCPHeaderCard: View {
     @Binding var isEnabled: Bool
     let enabledToolCount: Int
 
-    private var status: LocalizedStringResource {
+    private var status: LocalizedText {
         isEnabled ? .mcpRunning(enabledToolCount) : .mcpStopped
     }
 
@@ -30,7 +30,7 @@ struct MCPHeaderCard: View {
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()
-                .onChange(of: isEnabled) { _, newValue in
+                .onChange(of: isEnabled) { newValue in
                     MCPEnableFlag.setEnabled(newValue)
                 }
         }

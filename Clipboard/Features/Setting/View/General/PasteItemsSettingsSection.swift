@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct PasteItemsSettingsSection: View {
-    @Environment(SettingViewModel.self) private var viewModel
+    @EnvironmentObject private var viewModel: SettingViewModel
 
     @AppStorage(PrefKey.pasteDirect.rawValue)
     private var pasteDirect = true

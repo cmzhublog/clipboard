@@ -6,15 +6,15 @@
 //
 
 import Foundation
+import Combine
 
 @MainActor
-@Observable
-final class UpdateManager {
+final class UpdateManager: ObservableObject {
     static let shared = UpdateManager()
 
-    private(set) var hasUpdate: Bool = false
+    @Published private(set) var hasUpdate: Bool = false
 
-    private(set) var availableVersion: String?
+    @Published private(set) var availableVersion: String?
 
     private init() {}
 

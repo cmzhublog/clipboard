@@ -10,9 +10,11 @@ import Combine
 
 final class ClipFloatingWindowController: NSWindowController {
     static let shared = ClipFloatingWindowController()
-    var isVisible: Bool {
-        window?.isVisible ?? false
-    }
+    private var targetVisible = false
+    private var presentationGeneration = 0
+    private var isPresentingWindow = false
+
+    var isVisible: Bool { targetVisible }
 
     var isPinned = false
 
@@ -54,9 +56,6 @@ final class ClipFloatingWindowController: NSWindowController {
         win.configureCommonSettings()
 
         win.hasShadow = true
-        win.collectionBehavior = [
-            .canJoinAllSpaces, .fullScreenAuxiliary, .stationary,
-        ]
 
         win.contentView?.wantsLayer = true
         win.contentView?.layer?.cornerRadius = clipVC.floatingContentView.displayMode.windowRadius
@@ -77,7 +76,7 @@ final class ClipFloatingWindowController: NSWindowController {
         )
     }
 
-    private func calculateWindowPosition(windowSize: NSSize) -> NSPoint {
+    private func calculateWindowPosition(windowSize: NSSize, on targetScreen: NSScreen? = nil) -> NSPoint {
         let windowPositionMode =
             WindowPositionMode(
                 rawValue: UserDefaults.standard.integer(
@@ -87,7 +86,7 @@ final class ClipFloatingWindowController: NSWindowController {
 
         switch windowPositionMode {
         case .center:
-            guard let screen = NSScreen.screenWithMouse else {
+            guard let screen = targetScreen ?? NSScreen.screenWithMouse else {
                 return NSPoint(x: 0, y: 0)
             }
             return calculateCenterPosition(
@@ -99,7 +98,7 @@ final class ClipFloatingWindowController: NSWindowController {
             return calculateMousePosition(windowSize: windowSize)
 
         case .lastPosition:
-            guard let screen = NSScreen.main ?? NSScreen.screens.first else {
+            guard let screen = targetScreen ?? NSScreen.main ?? NSScreen.screens.first else {
                 return NSPoint(x: 0, y: 0)
             }
             return calculateLastPosition(
@@ -195,7 +194,7 @@ final class ClipFloatingWindowController: NSWindowController {
         }
     }
 
-    private func positionWindow() {
+    private func positionWindow(on screenFrame: NSRect? = nil) {
         guard let win = window else { return }
 
         let size = win.frame.size
@@ -210,57 +209,73 @@ final class ClipFloatingWindowController: NSWindowController {
                 size
             }
 
-        let origin = calculateWindowPosition(windowSize: finalSize)
+        let screen = screenFrame.flatMap { frame in NSScreen.screens.first { $0.frame == frame } }
+        var origin = calculateWindowPosition(windowSize: finalSize, on: screen)
+        if let screen {
+            let bounds = screen.visibleFrame
+            origin.x = max(bounds.minX, min(origin.x, bounds.maxX - finalSize.width))
+            origin.y = max(bounds.minY, min(origin.y, bounds.maxY - finalSize.height))
+        }
         win.setFrame(NSRect(origin: origin, size: finalSize), display: true)
     }
 
-    func toggleWindow(_ completionHandler: (@MainActor @Sendable () -> Void)? = nil) {
-        if isVisible {
+    func toggleWindow(
+        frame: NSRect? = nil,
+        _ completionHandler: (@MainActor @Sendable () -> Void)? = nil
+    ) {
+        if targetVisible, let frame, window?.screen?.frame != frame {
+            show(frame: frame, completionHandler)
+        } else if targetVisible {
             dismiss(completionHandler)
         } else {
-            show(completionHandler)
+            show(frame: frame, completionHandler)
         }
     }
 
-    func show(_ completionHandler: (@MainActor @Sendable () -> Void)? = nil) {
+    func show(
+        frame: NSRect? = nil,
+        _ completionHandler: (@MainActor @Sendable () -> Void)? = nil
+    ) {
         guard let win = window else { return }
-        guard !win.isVisible else {
-            win.makeKey()
-            completionHandler?()
-            return
+        isPresentingWindow = true
+        defer { isPresentingWindow = false }
+        targetVisible = true
+        presentationGeneration += 1
+        let generation = presentationGeneration
+        if !win.isVisible {
+            clipVC.env.previousApp = NSWorkspace.shared.frontmostApplication
+            win.alphaValue = 0
         }
-
-        clipVC.env.previousApp = NSWorkspace.shared.frontmostApplication
-        positionWindow()
-        win.alphaValue = 0
-        win.setIsVisible(true)
+        positionWindow(on: frame)
         win.makeKeyAndOrderFront(nil)
 
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = Const.showDuration
             win.animator().alphaValue = 1
-        }) {
+        }) { [weak self] in
             Task { @MainActor in
+                guard let self, generation == self.presentationGeneration else { return }
                 completionHandler?()
             }
         }
     }
 
     func dismiss(_ completionHandler: (@MainActor @Sendable () -> Void)? = nil) {
-        guard let win = window, win.isVisible else {
+        guard targetVisible, let win = window else {
             completionHandler?()
             return
         }
-
+        targetVisible = false
+        presentationGeneration += 1
+        let generation = presentationGeneration
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = Const.hideDuration
             win.animator().alphaValue = 0
         }) { [weak self] in
             Task { @MainActor in
-                guard let self, let win = self.window else { return }
-                win.setIsVisible(false)
-                win.alphaValue = 1
+                guard let self, generation == self.presentationGeneration else { return }
                 win.orderOut(nil)
+                win.alphaValue = 1
                 completionHandler?()
             }
         }
@@ -278,6 +293,7 @@ final class ClipFloatingWindowController: NSWindowController {
 
 extension ClipFloatingWindowController: NSWindowDelegate {
     func windowDidResignKey(_: Notification) {
+        guard !isPresentingWindow else { return }
         guard let window else { return }
         if NSApplication.shared.modalWindow != nil {
             window.level = .normal
@@ -287,7 +303,17 @@ extension ClipFloatingWindowController: NSWindowDelegate {
                 return
             }
         }
-        dismiss()
+        let generation = presentationGeneration
+        Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self,
+                  generation == self.presentationGeneration,
+                  !self.isPresentingWindow,
+                  !self.isPinned,
+                  self.window?.isKeyWindow == false,
+                  !AppEnvironment.shared.suppressResignKey else { return }
+            self.dismiss()
+        }
     }
 
     func windowDidBecomeKey(_: Notification) {
@@ -303,6 +329,8 @@ extension ClipFloatingWindowController: NSWindowDelegate {
     }
 
     func windowWillClose(_: Notification) {
+        targetVisible = false
+        presentationGeneration += 1
         saveWindowFrame()
     }
 }

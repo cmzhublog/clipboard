@@ -14,7 +14,7 @@ enum WelcomePage: Int, CaseIterable, Identifiable {
         rawValue
     }
 
-    var accessibilityLabel: LocalizedStringResource {
+    var accessibilityLabel: LocalizedText {
         switch self {
         case .introduction:
             .introTitle

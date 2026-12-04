@@ -33,7 +33,7 @@ struct AISettingsView: View {
 
     private static let clients: [MCPClientInfo] = {
         let helperPath = Bundle.main.bundleURL
-            .appending(path: "Contents/MacOS/clipmcp")
+            .appendingPathComponent("Contents/MacOS/clipmcp")
             .path
         let iconBase = "https://raw.githubusercontent.com/Ineffable919/clipboard/"
             + "c1d53491f24ff028946e287ec09b9943e5a11caf/Clipboard/Resource/Assets.xcassets"
@@ -131,7 +131,7 @@ struct AISettingsView: View {
             }
             .padding([.horizontal, .bottom], Const.space24)
         }
-        .scrollIndicators(.hidden)
+
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.easeInOut(duration: 0.2), value: isEnabled)
         .sheet(item: $selectedClient) { client in
@@ -181,7 +181,7 @@ private struct MCPToolsSection: View {
                 }
             }
             .settingsStyle()
-            .onChange(of: enabledTools) { _, newValue in
+            .onChange(of: enabledTools) { newValue in
                 MCPDisabledTools.save(
                     Set(MCPToolInfo.all.map(\.name)).subtracting(newValue)
                 )

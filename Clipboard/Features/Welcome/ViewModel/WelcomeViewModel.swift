@@ -5,14 +5,13 @@
 
 import AppKit
 import ApplicationServices
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class WelcomeViewModel {
-    private(set) var currentPage: WelcomePage = .introduction
-    private(set) var isMovingForward = true
-    private(set) var hasAccessibilityPermission = AXIsProcessTrusted()
+final class WelcomeViewModel: ObservableObject {
+    @Published private(set) var currentPage: WelcomePage = .introduction
+    @Published private(set) var isMovingForward = true
+    @Published private(set) var hasAccessibilityPermission = AXIsProcessTrusted()
 
     init(currentPage: WelcomePage = .introduction) {
         self.currentPage = currentPage

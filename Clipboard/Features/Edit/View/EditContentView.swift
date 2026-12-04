@@ -331,7 +331,7 @@ final class EditContentView: NSVisualEffectView {
     private func scheduleStatsUpdate() {
         statisticsTask?.cancel()
         statisticsTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await Task.sleep(seconds: Double(300) / 1_000)
             guard !Task.isCancelled, let text = self?.textEditor.currentText else { return }
             self?.updateStats(for: text)
         }
@@ -458,7 +458,7 @@ private extension EditContentView {
         }
         jsonAnalysisTask = Task { @MainActor [weak self] in
             if !immediately {
-                try? await Task.sleep(for: .milliseconds(300))
+                try? await Task.sleep(seconds: Double(300) / 1_000)
             }
             guard !Task.isCancelled, self?.mode == .json,
                   let text = initialText ?? self?.jsonEditor.currentText else { return }

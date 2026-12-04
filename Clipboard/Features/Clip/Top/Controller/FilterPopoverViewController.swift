@@ -69,7 +69,7 @@ final class FilterPopoverViewController: NSViewController {
     // MARK: - Public API
 
     func prepare() {
-        loadViewIfNeeded()
+        _ = view
         guard !hasInitializedView else { return }
         hasInitializedView = true
         loadData()
@@ -167,25 +167,24 @@ extension FilterPopoverViewController {
     }
 
     private func loadMissingIcons(for appInfo: [SourceApp]) async {
-        await withTaskGroup(of: (Int64, NSImage).self) { group in
+        await withTaskGroup(of: Void.self) { group in
             var pending = appInfo.makeIterator()
             for _ in 0..<min(6, appInfo.count) {
                 guard let app = pending.next() else { break }
-                group.addTask {
-                    let icon = await AppIconCache.shared.loadIcon(forAppID: app.id, path: app.path)
-                    return (app.id, icon)
-                }
+                group.addTask { await self.loadIcon(for: app) }
             }
-            while let (id, icon) = await group.next() {
+            while await group.next() != nil {
                 guard !Task.isCancelled else { group.cancelAll(); return }
-                contentView.appSection.updateIcon(icon, forAppID: id)
                 if let app = pending.next() {
-                    group.addTask {
-                        let icon = await AppIconCache.shared.loadIcon(forAppID: app.id, path: app.path)
-                        return (app.id, icon)
-                    }
+                    group.addTask { await self.loadIcon(for: app) }
                 }
             }
         }
+    }
+
+    private func loadIcon(for app: SourceApp) async {
+        let icon = await AppIconCache.shared.loadIcon(forAppID: app.id, path: app.path)
+        guard !Task.isCancelled else { return }
+        contentView.appSection.updateIcon(icon, forAppID: app.id)
     }
 }

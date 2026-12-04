@@ -30,6 +30,14 @@ final class TopBarIconButton: NSView {
 
     var action: (() -> Void)?
 
+    func showMenu(_ menu: NSMenu) {
+        menu.popUp(
+            positioning: nil,
+            at: NSPoint(x: bounds.minX, y: bounds.maxY),
+            in: self
+        )
+    }
+
     // MARK: - Init
 
     init(symbolName: String, pointSize: CGFloat = 15) {

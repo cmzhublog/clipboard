@@ -35,7 +35,7 @@ extension PasteboardModel {
     // MARK: - 检测
 
     /// 高置信特征：命中任意一个即判定为 markdown
-    private static let strongPatterns: [Regex<AnyRegexOutput>] = [
+    private static let strongPatterns: [NSRegularExpression] = [
         "(?m)^[ ]{0,3}(```|~~~)", // 围栏代码块
         "(?m)^[ ]{0,3}#{1,6}[ \t]", // ATX 标题
         "(?m)^.+\\n[ ]{0,3}(=+|-+)[ \t]*$", // Setext 标题
@@ -44,10 +44,10 @@ extension PasteboardModel {
         "(?m)^[ ]*[-*+][ \t]+\\[[ xX]\\][ \t]+\\S", // 任务列表
         "(?m)^[ ]*[-*+][ \t]+\\S.*\\n[ ]*[-*+][ \t]+\\S", // 多行无序列表
         "(?m)^[ ]*[0-9]+\\.[ \t]+\\S.*\\n[ ]*[0-9]+\\.[ \t]+\\S", // 多行有序列表
-    ].compactMap { try? Regex($0) }
+    ].compactMap { try? NSRegularExpression(pattern: $0) }
 
     /// 普通特征：按权重累计，避免单个低信号标记造成误判
-    private static let weightedPatterns: [(pattern: Regex<AnyRegexOutput>, score: Int)] = [
+    private static let weightedPatterns: [(pattern: NSRegularExpression, score: Int)] = [
         ("(?m)^[ ]*[-*+][ \t]+\\S", 2), // 无序列表
         ("(?m)^[ ]*[0-9]+\\.[ \t]+\\S", 2), // 有序列表
         ("(?m)^[ ]*>[ \t]?\\S", 2), // 引用
@@ -56,7 +56,7 @@ extension PasteboardModel {
         ("`[^`\n]+`", 1), // 行内代码
         ("\\[[^\\]\n]+\\]\\([^)\n]+\\)", 2), // 链接
     ].compactMap { pattern, score in
-        guard let regex = try? Regex(pattern) else { return nil }
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
         return (regex, score)
     }
 
@@ -66,12 +66,12 @@ extension PasteboardModel {
         let text = raw.count > 8000 ? String(raw.prefix(8000)) : raw
         guard text.contains(where: { !$0.isWhitespace }) else { return false }
 
-        for pattern in strongPatterns where text.contains(pattern) {
+        for pattern in strongPatterns where pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil {
             return true
         }
 
         var score = 0
-        for (pattern, weight) in weightedPatterns where text.contains(pattern) {
+        for (pattern, weight) in weightedPatterns where pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil {
             score += weight
             if score >= 3 {
                 return true

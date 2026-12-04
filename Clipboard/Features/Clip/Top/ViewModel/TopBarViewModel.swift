@@ -552,7 +552,10 @@ extension TopBarViewModel {
         guard let endTime = PasteBoard.main.pauseEndTime else { return String(localized: .paused) }
         let remaining = max(0, endTime.timeIntervalSinceNow)
         guard remaining > 0 else { return String(localized: .paused) }
-        return Duration.seconds(remaining).formatted(.time(pattern: .hourMinuteSecond))
+        let seconds = Int(remaining)
+        let minutes = String((seconds / 60) % 60)
+        let remainder = String(seconds % 60)
+        return "\(seconds / 3600):\(minutes.count == 1 ? "0" : "")\(minutes):\(remainder.count == 1 ? "0" : "")\(remainder)"
     }
 
     // MARK: - Actions

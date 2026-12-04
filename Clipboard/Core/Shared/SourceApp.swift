@@ -128,7 +128,7 @@ nonisolated enum SourceAppSQL {
             records = try source.prepare("SELECT DISTINCT app_name, app_path FROM Clip").map { row in
                 let name = row[0] as? String ?? ""
                 let path = row[1] as? String ?? ""
-                let bundleID = path.isEmpty ? nil : Bundle(url: URL(filePath: path))?.bundleIdentifier
+                let bundleID = path.isEmpty ? nil : Bundle(url: URL(fileURLWithPath: path))?.bundleIdentifier
                 return ("\(path)\u{0}\(name)", SourceApp(id: 0, bundleID: bundleID, name: name,
                                                        path: path, iconData: nil))
             }

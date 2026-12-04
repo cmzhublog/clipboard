@@ -313,8 +313,8 @@ extension ClipMainViewController: CollectionViewItemDelegate {
         EditWindowController.shared.openWindow(with: item)
     }
 
-    func confirmDelete() -> Bool {
-        NSAlert.runConfirm(
+    func confirmDelete() async -> Bool {
+        await NSAlert.confirm(
             title: String(localized: .deleteTitle),
             message: String(localized: .deleteMessage)
         )
@@ -325,7 +325,8 @@ extension ClipMainViewController: CollectionViewItemDelegate {
             deleteItem(item, indexPath: indexPath)
             return
         }
-        if confirmDelete() {
+        Task { @MainActor [weak self] in
+            guard let self, await confirmDelete() else { return }
             deleteItem(item, indexPath: indexPath)
         }
     }

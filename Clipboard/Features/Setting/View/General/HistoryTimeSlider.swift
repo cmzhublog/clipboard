@@ -104,14 +104,14 @@ struct HistoryTimeSlider: View {
         .onAppear {
             sliderValue = internalValueToSliderValue(selectedTimeUnit.rawValue)
         }
-        .onChange(of: selectedTimeUnit) { _, newValue in
+        .onChange(of: selectedTimeUnit) { newValue in
             if !isEditing {
                 sliderValue = internalValueToSliderValue(newValue.rawValue)
             }
         }
     }
 
-    private var milestones: [LocalizedStringResource] {
+    private var milestones: [LocalizedText] {
         [.historyRangeDay, .historyRangeWeek, .historyRangeMonth, .historyRangeYear, .historyRangeForever]
     }
 

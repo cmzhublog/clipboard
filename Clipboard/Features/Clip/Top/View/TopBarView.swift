@@ -235,13 +235,13 @@ final class TopBarView: NSView {
     // MARK: - Update Badge
 
     private func observeUpdateBadge() {
-        withObservationTracking {
-            settingBtn.showBadge = UpdateManager.shared.hasUpdate
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                self?.observeUpdateBadge()
+        UpdateManager.shared.$hasUpdate
+            .sink { [weak self] hasUpdate in
+                Task { @MainActor in
+                    self?.settingBtn.showBadge = hasUpdate
+                }
             }
-        }
+            .store(in: &cancellables)
     }
 
     // MARK: - Settings Menu
@@ -249,11 +249,7 @@ final class TopBarView: NSView {
     private func showSettingsMenu() {
         let builder = TopBarMenuBuilder(target: self, topVM: topVM)
         let menu = builder.buildSettingsMenu()
-        menu.popUp(
-            positioning: nil,
-            at: NSPoint(x: settingBtn.bounds.minX, y: settingBtn.bounds.maxY),
-            in: settingBtn
-        )
+        settingBtn.showMenu(menu)
     }
 
     // MARK: - Layout

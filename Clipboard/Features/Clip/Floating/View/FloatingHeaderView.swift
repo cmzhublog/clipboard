@@ -27,6 +27,7 @@ final class FloatingHeaderView: NSView {
 
     private let effectView: NSView = FloatingHeaderView.buildEffectView()
     private weak var topVM: TopBarViewModel?
+    private var updateBadgeSubscription: AnyCancellable?
 
     // MARK: - Init
 
@@ -229,7 +230,7 @@ final class FloatingHeaderView: NSView {
                 return
             }
 
-            guard NSAlert.runConfirm(
+            guard await NSAlert.confirm(
                 title: String(localized: .deleteChipTitle(chip.name)),
                 message: String(localized: .deleteChipMessage(chip.name))
             ) else { return }
@@ -347,13 +348,12 @@ final class FloatingHeaderView: NSView {
     }
 
     private func observeUpdateBadge() {
-        withObservationTracking {
-            settingsBtn.showBadge = UpdateManager.shared.hasUpdate
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                self?.observeUpdateBadge()
+        updateBadgeSubscription = UpdateManager.shared.$hasUpdate
+            .sink { [weak self] hasUpdate in
+                Task { @MainActor in
+                    self?.settingsBtn.showBadge = hasUpdate
+                }
             }
-        }
     }
 
     // MARK: - Background
@@ -404,11 +404,7 @@ final class FloatingHeaderView: NSView {
     private func showSettingsMenu() {
         let builder = TopBarMenuBuilder(target: self, topVM: topVM)
         let menu = builder.buildSettingsMenu()
-        menu.popUp(
-            positioning: nil,
-            at: NSPoint(x: settingsBtn.bounds.minX, y: settingsBtn.bounds.maxY),
-            in: settingsBtn
-        )
+        settingsBtn.showMenu(menu)
     }
 
     // MARK: - Actions

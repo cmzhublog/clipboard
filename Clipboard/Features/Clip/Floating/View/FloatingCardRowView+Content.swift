@@ -241,7 +241,7 @@ private final class FloatingFileContentView: NSView {
                 iconView.contentTintColor = NSColor.controlAccentColor.withAlphaComponent(0.7)
                 nameLabel.stringValue = String(localized: .fileCount(paths.count))
             } else if let path = paths.first {
-                let url = URL(filePath: path)
+                let url = URL(fileURLWithPath: path)
                 iconView.image = FileThumbnailService.shared.systemIcon(for: url)
                 nameLabel.stringValue = url.lastPathComponent
             }

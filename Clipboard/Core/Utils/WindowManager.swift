@@ -44,7 +44,7 @@ final class WindowManager {
             drawerController.toggleWindow(frame, completionHandler)
         case .floating:
             dismissDrawerIfNeeded()
-            floatingController.toggleWindow(completionHandler)
+            floatingController.toggleWindow(frame: frame, completionHandler)
         }
     }
 

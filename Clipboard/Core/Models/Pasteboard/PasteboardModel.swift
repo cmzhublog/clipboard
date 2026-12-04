@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import ImageIO
 import UniformTypeIdentifiers
 
 final class PasteboardModel: Identifiable, Codable {
@@ -195,23 +196,33 @@ final class PasteboardModel: Identifiable, Codable {
         }
 
         if let existingTask = thumbnailLoadTask {
-            return await existingTask.value
+            await existingTask.value
+            return cachedThumbnail
         }
 
-        let task = Task<NSImage?, Never> { @MainActor in
+        let task = Task<Void, Never> { @MainActor in
             let imageData = data
 
             let image = await Task.detached(priority: .userInitiated) {
-                NSImage(data: imageData)
+                guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else {
+                    return nil as CGImage?
+                }
+                let options: [CFString: Any] = [
+                    kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceCreateThumbnailWithTransform: true,
+                    kCGImageSourceThumbnailMaxPixelSize: 1024,
+                    kCGImageSourceShouldCacheImmediately: true,
+                ]
+                return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
             }.value
 
-            cachedThumbnail = image
+            cachedThumbnail = image.map { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
             thumbnailLoadTask = nil
-            return image
         }
 
         thumbnailLoadTask = task
-        return await task.value
+        await task.value
+        return cachedThumbnail
     }
 
     // MARK: - 状态更新

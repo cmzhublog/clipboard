@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ToggleRow: View {
     @Binding var isEnabled: Bool
-    let title: LocalizedStringResource
+    let title: LocalizedText
 
     var body: some View {
         HStack(alignment: .center, spacing: Const.space12) {

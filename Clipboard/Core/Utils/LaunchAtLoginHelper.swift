@@ -15,6 +15,9 @@ final class LaunchAtLoginHelper {
 
     @discardableResult
     func setEnabled(_ enabled: Bool) -> Bool {
+        guard #available(macOS 13.0, *) else {
+            return SMLoginItemSetEnabled("com.crown.clipboard.LoginHelper" as CFString, enabled)
+        }
         do {
             if enabled {
                 try SMAppService.mainApp.register()
@@ -29,6 +32,10 @@ final class LaunchAtLoginHelper {
     }
 
     var isEnabled: Bool {
-        SMAppService.mainApp.status == .enabled
+        if #available(macOS 13.0, *) {
+            SMAppService.mainApp.status == .enabled
+        } else {
+            PasteUserDefaults.onStart
+        }
     }
 }

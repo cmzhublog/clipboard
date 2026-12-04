@@ -38,22 +38,22 @@ enum ClipboardPaths {
     private static var appSupportDir: URL {
         FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: appBundleId)
+            .appendingPathComponent(appBundleId)
     }
 
     /// ~/Library/Application Support/com.crown.clipboard/Clip.sqlite3
     static var database: String {
-        appSupportDir.appending(path: "Clip.sqlite3").path
+        appSupportDir.appendingPathComponent("Clip.sqlite3").path
     }
 
     /// Presence of this file = MCP enabled. App toggle creates/removes it.
     static var mcpEnableFlag: String {
-        appSupportDir.appending(path: "mcp_enabled").path
+        appSupportDir.appendingPathComponent("mcp_enabled").path
     }
 
     /// JSON array of disabled tool names.
     static var mcpDisabledTools: String {
-        appSupportDir.appending(path: "mcp_disabled_tools").path
+        appSupportDir.appendingPathComponent("mcp_disabled_tools").path
     }
 }
 

@@ -92,7 +92,7 @@ final class FloatingLinkContentView: NSView {
     private func applyMetadata(title: String?, icon: NSImage?, urlString: String) {
         let title = title?.trimmingCharacters(in: .whitespacesAndNewlines)
         titleLabel.stringValue = title.flatMap { $0.isEmpty ? nil : $0 }
-            ?? URL(string: urlString)?.host() ?? urlString
+            ?? URL(string: urlString)?.host ?? urlString
         if displayMode == .minimal {
             toolTip = "\(titleLabel.stringValue)\n\(urlString)"
         }
@@ -113,15 +113,7 @@ final class FloatingLinkContentView: NSView {
             } onCancel: {
                 unsafeProvider.cancel()
             }
-            let icon: NSImage? = await withCheckedContinuation { cont in
-                if let source = metadata.iconProvider ?? metadata.imageProvider {
-                    source.loadObject(ofClass: NSImage.self) { img, _ in
-                        cont.resume(returning: img as? NSImage)
-                    }
-                } else {
-                    cont.resume(returning: nil)
-                }
-            }
+            let icon = await (metadata.iconProvider ?? metadata.imageProvider)?.previewImage()
             return LinkPreviewMetadata(title: metadata.title, previewImage: nil, iconImage: icon)
         } catch {
             return LinkPreviewMetadata(title: nil, previewImage: nil, iconImage: nil)

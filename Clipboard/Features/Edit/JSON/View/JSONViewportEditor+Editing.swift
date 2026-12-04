@@ -87,7 +87,7 @@ extension JSONViewportEditor {
         let text = currentText
         let revision = revision
         indexTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await Task.sleep(seconds: Double(300) / 1_000)
             guard !Task.isCancelled else { return }
             let worker = Task.detached(priority: .utility) { JSONFoldIndex.build(for: text) }
             let nodes = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }

@@ -102,7 +102,7 @@ struct ShortcutRecorder: View {
                     .onAppear {
                         viewFrame = geo.frame(in: .global)
                     }
-                    .onChange(of: geo.frame(in: .global)) { _, newFrame in
+                    .onChange(of: geo.frame(in: .global)) { newFrame in
                         viewFrame = newFrame
                     }
             }
@@ -118,10 +118,10 @@ struct ShortcutRecorder: View {
         .onDisappear {
             stopRecording()
         }
-        .onChange(of: shortcut) { _, _ in
+        .onChange(of: shortcut) { _ in
             value = shortcut
         }
-        .onChange(of: value) { _, newValue in
+        .onChange(of: value) { newValue in
             guard newValue != shortcut else { return }
             shortcut = newValue
             displayText = newValue.isEmpty

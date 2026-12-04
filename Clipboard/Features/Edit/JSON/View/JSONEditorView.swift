@@ -552,7 +552,7 @@ final class JSONEditorView: NSView {
             if immediately {
                 await Task.yield()
             } else {
-                try? await Task.sleep(for: .milliseconds(16))
+                try? await Task.sleep(seconds: Double(16) / 1_000)
             }
             guard let self,
                   !Task.isCancelled,
@@ -597,7 +597,7 @@ final class JSONEditorView: NSView {
             while !Task.isCancelled {
                 let requestID = highlightRequestID
                 let generation = generation
-                try? await Task.sleep(for: .milliseconds(80))
+                try? await Task.sleep(seconds: Double(80) / 1_000)
                 guard !Task.isCancelled else { return }
                 guard requestID == highlightRequestID,
                       generation == self.generation
@@ -750,7 +750,7 @@ private extension JSONEditorView {
         scheduleLineNumberRefresh(immediately: true)
         foldTask = Task { @MainActor [weak self] in
             if !immediately {
-                try? await Task.sleep(for: .milliseconds(300))
+                try? await Task.sleep(seconds: Double(300) / 1_000)
             }
             guard let self, !Task.isCancelled else { return }
             let source = initialSource ?? currentText

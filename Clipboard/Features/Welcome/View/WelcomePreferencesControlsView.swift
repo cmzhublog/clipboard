@@ -73,7 +73,7 @@ struct WelcomePreferencesControlsView: View {
             }
             .frame(height: 48)
         }
-        .onChange(of: launchAtLogin) { _, newValue in
+        .onChange(of: launchAtLogin) { newValue in
             let success = LaunchAtLoginHelper.shared.setEnabled(newValue)
             if success {
                 PasteUserDefaults.onStart = newValue
@@ -83,7 +83,7 @@ struct WelcomePreferencesControlsView: View {
                 }
             }
         }
-        .onChange(of: appearanceRaw) { _, newValue in
+        .onChange(of: appearanceRaw) { newValue in
             applyAppearance(AppearanceMode(rawValue: newValue) ?? .system)
         }
     }

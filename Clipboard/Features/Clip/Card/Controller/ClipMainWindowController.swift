@@ -84,6 +84,7 @@ extension ClipMainWindowController {
     func dismiss(_ completionHandler: (@MainActor () -> Void)? = nil) {
         guard targetVisible, let window, window.isVisible else { return }
         targetVisible = false
+        PanelFocusController.shared.endPresentation(of: window)
         animateContent(visible: false) { [weak self] in
             self?.window?.setIsVisible(false)
             self?.window?.orderOut(nil)
@@ -108,13 +109,21 @@ extension ClipMainWindowController {
             x: screenFrame.minX, y: screenFrame.minY,
             width: screenFrame.width, height: Const.defaultHeight
         )
-        window.setFrame(visibleFrame, display: false)
-        window.contentViewController?.view.layoutSubtreeIfNeeded()
+        let sizeChanged = window.frame.size != visibleFrame.size
+        if window.frame != visibleFrame {
+            window.setFrame(visibleFrame, display: false)
+        }
+        if sizeChanged {
+            window.contentViewController?.view.layoutSubtreeIfNeeded()
+        }
 
         // 显示窗口前安装动画，避免首帧闪现
         animateContent(visible: true, initiallyHidden: initiallyHidden) { [weak self] in
             self?.suppressSearchFocusRing(false)
         }
+        PanelFocusController.shared.prepare(window, canDismiss: { [weak self] in
+            self?.targetVisible == true && !AppEnvironment.shared.suppressResignKey
+        }, dismiss: { [weak self] in self?.dismiss() })
         window.makeKeyAndOrderFront(nil)
         // A nonactivating panel must not activate Clipboard and leave the source app's full-screen space.
     }
@@ -168,13 +177,13 @@ extension ClipMainWindowController: NSWindowDelegate {
         guard !AppEnvironment.shared.suppressResignKey else { return }
         let generation = slideAnimationGeneration
         Task { @MainActor [weak self] in
-            await Task.yield()
+            try? await Task.sleep(seconds: 0.08)
             guard let self,
                   generation == self.slideAnimationGeneration,
                   !self.isPresentingWindow,
                   self.window?.isKeyWindow == false,
                   !AppEnvironment.shared.suppressResignKey else { return }
-            self.dismiss()
+            if let window = self.window { PanelFocusController.shared.handleFocusLoss(of: window) }
         }
     }
 }

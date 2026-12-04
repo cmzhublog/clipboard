@@ -216,7 +216,8 @@ final class ClipFloatingWindowController: NSWindowController {
             origin.x = max(bounds.minX, min(origin.x, bounds.maxX - finalSize.width))
             origin.y = max(bounds.minY, min(origin.y, bounds.maxY - finalSize.height))
         }
-        win.setFrame(NSRect(origin: origin, size: finalSize), display: true)
+        let frame = NSRect(origin: origin, size: finalSize)
+        if win.frame != frame { win.setFrame(frame, display: false) }
     }
 
     func toggleWindow(
@@ -247,6 +248,9 @@ final class ClipFloatingWindowController: NSWindowController {
             win.alphaValue = 0
         }
         positionWindow(on: frame)
+        PanelFocusController.shared.prepare(win, canDismiss: { [weak self] in
+            self?.targetVisible == true && self?.isPinned == false && !AppEnvironment.shared.suppressResignKey
+        }, dismiss: { [weak self] in self?.dismiss() })
         win.makeKeyAndOrderFront(nil)
 
         NSAnimationContext.runAnimationGroup({ ctx in
@@ -266,6 +270,7 @@ final class ClipFloatingWindowController: NSWindowController {
             return
         }
         targetVisible = false
+        PanelFocusController.shared.endPresentation(of: win)
         presentationGeneration += 1
         let generation = presentationGeneration
         NSAnimationContext.runAnimationGroup({ ctx in
@@ -305,14 +310,14 @@ extension ClipFloatingWindowController: NSWindowDelegate {
         }
         let generation = presentationGeneration
         Task { @MainActor [weak self] in
-            await Task.yield()
+            try? await Task.sleep(seconds: 0.08)
             guard let self,
                   generation == self.presentationGeneration,
                   !self.isPresentingWindow,
                   !self.isPinned,
                   self.window?.isKeyWindow == false,
                   !AppEnvironment.shared.suppressResignKey else { return }
-            self.dismiss()
+            if let window = self.window { PanelFocusController.shared.handleFocusLoss(of: window) }
         }
     }
 
@@ -329,6 +334,7 @@ extension ClipFloatingWindowController: NSWindowDelegate {
     }
 
     func windowWillClose(_: Notification) {
+        if let window { PanelFocusController.shared.endPresentation(of: window) }
         targetVisible = false
         presentationGeneration += 1
         saveWindowFrame()

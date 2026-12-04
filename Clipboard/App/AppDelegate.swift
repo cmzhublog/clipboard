@@ -26,6 +26,7 @@ class AppDelegate: NSObject {
 extension AppDelegate: NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         Self.shared = self
+        _ = PanelFocusController.shared
 
         _ = updaterController
 

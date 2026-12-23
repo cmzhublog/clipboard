@@ -6,9 +6,17 @@ final class FloatingCollectionItem: NSCollectionViewItem {
     private var isFocused = true
     let cardView = FloatingCardRowView()
 
-    isolated deinit {
-        cardView.removeFromSuperview()
-    }
+    #if compiler(>=6.2)
+        isolated deinit {
+            cardView.removeFromSuperview()
+        }
+    #else
+        deinit {
+            MainActor.assumeIsolated {
+                cardView.removeFromSuperview()
+            }
+        }
+    #endif
 
     override func loadView() {
         view = cardView

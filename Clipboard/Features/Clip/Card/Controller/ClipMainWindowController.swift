@@ -12,6 +12,7 @@ final class ClipMainWindowController: NSWindowController {
     static let shared = ClipMainWindowController()
 
     private var targetVisible = false
+    private var isPresentingWindow = false
 
     private var slideAnimationGeneration = 0
 
@@ -52,7 +53,6 @@ final class ClipMainWindowController: NSWindowController {
         win.hasShadow = false
         win.configureCommonSettings()
 
-        win.collectionBehavior = [.canJoinAllSpaces, .stationary]
     }
 
     func resetState() {
@@ -70,7 +70,9 @@ final class ClipMainWindowController: NSWindowController {
         _ frame: NSRect? = nil,
         _ completionHandler: (@MainActor () -> Void)? = nil
     ) {
-        if targetVisible {
+        if targetVisible, let frame, window?.screen?.frame != frame {
+            show(in: frame)
+        } else if targetVisible {
             dismiss(completionHandler)
         } else {
             show(in: frame)
@@ -82,11 +84,9 @@ extension ClipMainWindowController {
     func dismiss(_ completionHandler: (@MainActor () -> Void)? = nil) {
         guard targetVisible, let window, window.isVisible else { return }
         targetVisible = false
+        PanelFocusController.shared.endPresentation(of: window)
         animateContent(visible: false) { [weak self] in
             self?.window?.setIsVisible(false)
-            if #unavailable(macOS 15.0) {
-                AppEnvironment.shared.previousApp?.activate(options: [])
-            }
             self?.window?.orderOut(nil)
             completionHandler?()
         }
@@ -94,18 +94,26 @@ extension ClipMainWindowController {
 
     func show(in frame: NSRect?) {
         guard let window else { return }
+        isPresentingWindow = true
+        defer { isPresentingWindow = false }
         targetVisible = true
         let initiallyHidden = !window.isVisible
 
         if initiallyHidden {
-            let screenFrame = frame ?? NSScreen.main?.frame ?? .zero
             AppEnvironment.shared.previousApp = NSWorkspace.shared.frontmostApplication
-            let visibleFrame = NSRect(
-                x: screenFrame.minX, y: screenFrame.minY,
-                width: screenFrame.width, height: Const.defaultHeight
-            )
             window.contentViewController?.view.setFrameOrigin(.zero)
+        }
+
+        let screenFrame = frame ?? NSScreen.screenWithMouse?.frame ?? .zero
+        let visibleFrame = NSRect(
+            x: screenFrame.minX, y: screenFrame.minY,
+            width: screenFrame.width, height: Const.defaultHeight
+        )
+        let sizeChanged = window.frame.size != visibleFrame.size
+        if window.frame != visibleFrame {
             window.setFrame(visibleFrame, display: false)
+        }
+        if sizeChanged {
             window.contentViewController?.view.layoutSubtreeIfNeeded()
         }
 
@@ -113,10 +121,11 @@ extension ClipMainWindowController {
         animateContent(visible: true, initiallyHidden: initiallyHidden) { [weak self] in
             self?.suppressSearchFocusRing(false)
         }
+        PanelFocusController.shared.prepare(window, canDismiss: { [weak self] in
+            self?.targetVisible == true && !AppEnvironment.shared.suppressResignKey
+        }, dismiss: { [weak self] in self?.dismiss() })
         window.makeKeyAndOrderFront(nil)
-        if #unavailable(macOS 15.0) {
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        // A nonactivating panel must not activate Clipboard and leave the source app's full-screen space.
     }
 
     private func animateContent(
@@ -164,7 +173,17 @@ extension ClipMainWindowController {
 
 extension ClipMainWindowController: NSWindowDelegate {
     func windowDidResignKey(_: Notification) {
+        guard !isPresentingWindow else { return }
         guard !AppEnvironment.shared.suppressResignKey else { return }
-        dismiss()
+        let generation = slideAnimationGeneration
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(80))
+            guard let self,
+                  generation == self.slideAnimationGeneration,
+                  !self.isPresentingWindow,
+                  self.window?.isKeyWindow == false,
+                  !AppEnvironment.shared.suppressResignKey else { return }
+            if let window = self.window { PanelFocusController.shared.handleFocusLoss(of: window) }
+        }
     }
 }

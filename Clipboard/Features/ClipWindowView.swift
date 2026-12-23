@@ -10,6 +10,10 @@ import Cocoa
 final class ClipWindowView: NSPanel {
     func configureCommonSettings() {
         level = .statusBar
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        if #available(macOS 13.0, *) {
+            collectionBehavior.insert(.canJoinAllApplications)
+        }
         isOpaque = false
         backgroundColor = .clear
         titleVisibility = .hidden
@@ -38,7 +42,7 @@ final class ClipWindowView: NSPanel {
     }
 
     override var canBecomeMain: Bool {
-        true
+        false
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

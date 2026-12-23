@@ -10,6 +10,7 @@ import Combine
 import QuartzCore
 import Sparkle
 
+@MainActor
 class AppDelegate: NSObject {
     static var shared: AppDelegate?
 
@@ -26,6 +27,7 @@ class AppDelegate: NSObject {
 extension AppDelegate: NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         Self.shared = self
+        _ = PanelFocusController.shared
 
         _ = updaterController
 
@@ -55,7 +57,7 @@ extension AppDelegate: NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
-        WindowManager.shared.toggleWindow(frame: NSScreen.main?.frame)
+        WindowManager.shared.toggleWindow(frame: NSScreen.screenWithMouse?.frame)
         return true
     }
 

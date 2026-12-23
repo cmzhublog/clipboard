@@ -12,6 +12,7 @@ import SwiftUI
 
 typealias Expression = SQLite.Expression
 
+@MainActor
 final class PasteDataStore {
     static let main = PasteDataStore()
     let pageSize = 50

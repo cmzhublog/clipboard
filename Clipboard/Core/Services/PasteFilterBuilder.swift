@@ -7,6 +7,7 @@
 
 import SQLite
 
+@MainActor
 enum PasteFilterBuilder {
     static func buildFilter(
         from criteria: SearchCriteria

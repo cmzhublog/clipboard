@@ -35,11 +35,21 @@ final class CollectionViewItem: NSCollectionViewItem {
     private var isFocused = true
     private var tickCancellable: AnyCancellable?
 
-    isolated deinit {
-        if isViewLoaded {
-            view.removeFromSuperview()
+    #if compiler(>=6.2)
+        isolated deinit {
+            if isViewLoaded {
+                view.removeFromSuperview()
+            }
         }
-    }
+    #else
+        deinit {
+            MainActor.assumeIsolated {
+                if isViewLoaded {
+                    view.removeFromSuperview()
+                }
+            }
+        }
+    #endif
 
     // MARK: - Quick Paste
 

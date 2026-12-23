@@ -8,6 +8,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
+@MainActor
 final class PasteboardModel: Identifiable, Codable {
     var id: Int64?
     let uniqueId: String

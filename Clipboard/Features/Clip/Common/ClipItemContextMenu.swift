@@ -40,6 +40,7 @@ private final class ClipShareAction: NSObject {
 
 // MARK: - Default Menu Builder
 
+@MainActor
 extension ClipItemMenuActionable where Self: NSObject {
     func buildClipItemMenu(for model: PasteboardModel, pasteTitle: String) -> NSMenu {
         let menu = NSMenu()

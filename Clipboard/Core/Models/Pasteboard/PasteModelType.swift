@@ -7,6 +7,7 @@
 
 import AppKit
 
+@MainActor
 enum PasteModelType: String {
     case none
     case image

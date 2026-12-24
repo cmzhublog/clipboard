@@ -10,7 +10,9 @@ import Cocoa
 final class ClipWindowView: NSPanel {
     func configureCommonSettings() {
         level = .statusBar
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        // moveToActiveSpace ensures the panel follows the Space where the user
+        // triggered it; fullScreenAuxiliary allows it over full-screen apps.
+        collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         if #available(macOS 13.0, *) {
             collectionBehavior.insert(.canJoinAllApplications)
         }
